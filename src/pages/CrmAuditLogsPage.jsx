@@ -100,7 +100,9 @@ export function CrmAuditLogsPage() {
       setScope(res.scope || '');
     } catch (err) {
       if (isRateLimitError(err)) {
-        toast.warning('Too many requests — pausing briefly, then try again.');
+        const msg = 'Too many requests — pausing briefly, then try again.';
+        setError(msg);
+        toast.warning(msg);
         return;
       }
       const msg = err.message || 'Failed to fetch audit logs.';

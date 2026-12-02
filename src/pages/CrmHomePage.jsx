@@ -6,7 +6,7 @@ export function CrmHomePage() {
   const { isAuthenticated, staff } = useCrmAuth();
 
   return (
-    <div className="w-full min-h-screen h-screen flex flex-col justify-between bg-white font-sans text-slate-800 antialiased overflow-hidden">
+    <div className="w-full min-h-screen flex flex-col justify-between bg-white font-sans text-slate-800 antialiased overflow-x-hidden">
       {/* 100% Width Navigation Bar */}
       <header className="w-full bg-white border-b border-slate-200 px-6 sm:px-12 py-3 flex items-center justify-between z-20">
         {/* Real Brand Logo & Name */}

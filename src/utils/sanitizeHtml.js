@@ -32,11 +32,11 @@ function decodeHtmlEntities(value) {
   return value
     .replace(/&#x([0-9a-f]+);?/gi, (_, hex) => {
       const code = parseInt(hex, 16);
-      return Number.isFinite(code) ? String.fromCodePoint(code) : '';
+      return Number.isFinite(code) && code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '';
     })
     .replace(/&#([0-9]+);?/g, (_, dec) => {
       const code = parseInt(dec, 10);
-      return Number.isFinite(code) ? String.fromCodePoint(code) : '';
+      return Number.isFinite(code) && code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '';
     })
     .replace(/&colon;/gi, ':')
     .replace(/&tab;/gi, '\t')

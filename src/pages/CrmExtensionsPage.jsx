@@ -52,12 +52,16 @@ const STATUS_COLORS = {
 };
 
 export function CrmExtensionsPage() {
-  const { isManagerOrAdmin } = useCrmAuth();
+  const { isManagerOrAdmin, isAdmin } = useCrmAuth();
   const { addToast } = useCrmToast();
 
   const [extensions, setExtensions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [syncingStorage, setSyncingStorage] = useState(false);
+  const [uploadingPkg, setUploadingPkg] = useState(false);
+  const [packageFile, setPackageFile] = useState(null);
+  const [packageSignature, setPackageSignature] = useState('');
   const [search, setSearch] = useState('');
   const [selectedTier, setSelectedTier] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
@@ -82,6 +86,8 @@ export function CrmExtensionsPage() {
     isAvailable: true,
     minEngineVersion: '>=1.0.0',
     featuresText: '',
+    packageUrl: '',
+    packageSha256: '',
   });
 
   const loadExtensions = useCallback(async (isRefresh = false) => {
@@ -138,6 +144,8 @@ export function CrmExtensionsPage() {
   const handleOpenCreate = () => {
     setModalMode('create');
     setActiveExt(null);
+    setPackageFile(null);
+    setPackageSignature('');
     setFormData({
       id: '',
       name: '',
@@ -150,6 +158,8 @@ export function CrmExtensionsPage() {
       isAvailable: true,
       minEngineVersion: '>=1.0.0',
       featuresText: '',
+      packageUrl: '',
+      packageSha256: '',
     });
     setModalOpen(true);
   };
@@ -157,6 +167,8 @@ export function CrmExtensionsPage() {
   const handleOpenEdit = (ext) => {
     setModalMode('edit');
     setActiveExt(ext);
+    setPackageFile(null);
+    setPackageSignature('');
     setFormData({
       id: ext.id,
       name: ext.name,
@@ -169,8 +181,71 @@ export function CrmExtensionsPage() {
       isAvailable: ext.isAvailable !== false,
       minEngineVersion: ext.minEngineVersion || '>=1.0.0',
       featuresText: Array.isArray(ext.features) ? ext.features.join('\n') : '',
+      packageUrl: ext.packageUrl || '',
+      packageSha256: ext.packageSha256 || '',
     });
     setModalOpen(true);
+  };
+
+  const handleSyncStorage = async () => {
+    if (!isAdmin) {
+      addToast('Only Admins can sync extension packages to R2 storage', 'error');
+      return;
+    }
+    setSyncingStorage(true);
+    try {
+      const res = await crmApi.syncExtensionStorage();
+      addToast(
+        `Synced ${res?.syncedPackages ?? 0} extension package(s) to ${res?.provider || 'storage'} (${res?.totalObjects ?? 0} objects)`,
+        'success'
+      );
+      await loadExtensions(true);
+    } catch (err) {
+      console.error('Storage sync error:', err);
+      addToast(err.message || 'Failed to sync extension storage', 'error');
+    } finally {
+      setSyncingStorage(false);
+    }
+  };
+
+  const handleUploadPackage = async () => {
+    if (!isAdmin) {
+      addToast('Only Admins can upload extension packages', 'error');
+      return;
+    }
+    if (!packageFile) {
+      addToast('Select a .tar.gz or .tgz extension archive first', 'error');
+      return;
+    }
+    const targetId = formData.id.trim().toLowerCase();
+    const targetVersion = formData.version.trim();
+    if (!targetId || !targetVersion) {
+      addToast('Extension ID and Version are required before uploading', 'error');
+      return;
+    }
+    setUploadingPkg(true);
+    try {
+      const res = await crmApi.uploadExtensionPackage(packageFile, {
+        id: targetId,
+        version: targetVersion,
+        signature: packageSignature.trim(),
+      });
+      if (!res?.success || !res.packageUrl) {
+        throw new Error(res?.error || 'Package upload failed');
+      }
+      setFormData((prev) => ({
+        ...prev,
+        packageUrl: res.packageUrl,
+        packageSha256: res.sha256 || '',
+      }));
+      setPackageFile(null);
+      addToast(`Uploaded ${packageFile.name} (SHA-256 linked). Save to publish to catalog.`, 'success');
+    } catch (err) {
+      console.error('Upload error:', err);
+      addToast(err.message || 'Failed to upload package archive', 'error');
+    } finally {
+      setUploadingPkg(false);
+    }
   };
 
   const handleToggleAvailability = async (ext) => {
@@ -226,6 +301,8 @@ export function CrmExtensionsPage() {
         isAvailable: Boolean(formData.isAvailable),
         minEngineVersion: formData.minEngineVersion.trim(),
         features,
+        ...(formData.packageUrl.trim() ? { packageUrl: formData.packageUrl.trim() } : {}),
+        ...(formData.packageSha256.trim() ? { packageSha256: formData.packageSha256.trim() } : {}),
       };
 
       if (modalMode === 'create') {
@@ -286,6 +363,16 @@ export function CrmExtensionsPage() {
             <RefreshCwIcon className={`size-3.5 ${refreshing ? 'animate-spin' : ''}`} />
             Refresh
           </button>
+          {isAdmin && (
+            <button
+              onClick={handleSyncStorage}
+              disabled={syncingStorage}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-md hover:bg-slate-50 shadow-sm transition disabled:opacity-50 cursor-pointer"
+            >
+              <RefreshCwIcon className={`size-3.5 ${syncingStorage ? 'animate-spin' : ''}`} />
+              {syncingStorage ? 'Syncing R2...' : 'Sync Storage'}
+            </button>
+          )}
           {isManagerOrAdmin && (
             <button
               onClick={handleOpenCreate}
@@ -683,6 +770,54 @@ export function CrmExtensionsPage() {
                   onChange={(e) => setFormData({ ...formData, featuresText: e.target.value })}
                   className="w-full text-xs px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md focus:bg-white focus:outline-none focus:ring-1 focus:ring-purple-500 font-mono text-[11px]"
                 />
+              </div>
+
+              {/* Package Archive Upload & Distribution */}
+              <div className="border border-slate-200 rounded-lg p-3 bg-slate-50/70 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold text-slate-700 uppercase tracking-wider">
+                    Package Archive (.tar.gz)
+                  </span>
+                  {formData.packageSha256 && (
+                    <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
+                      SHA256: {formData.packageSha256.slice(0, 12)}...
+                    </span>
+                  )}
+                </div>
+                <input
+                  type="text"
+                  placeholder="/api/extensions/package/timrio.example or uploaded storage URL"
+                  value={formData.packageUrl}
+                  onChange={(e) => setFormData({ ...formData, packageUrl: e.target.value })}
+                  className="w-full text-[11px] px-2.5 py-1.5 bg-white border border-slate-200 rounded-md font-mono text-slate-700 focus:outline-none focus:ring-1 focus:ring-purple-500"
+                />
+                {isAdmin && (
+                  <div className="space-y-2 pt-1">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                      <input
+                        type="file"
+                        accept=".tar.gz,.tgz,application/gzip"
+                        onChange={(e) => setPackageFile(e.target.files?.[0] || null)}
+                        className="flex-1 text-[11px] text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-[11px] file:font-semibold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100 cursor-pointer"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleUploadPackage}
+                        disabled={!packageFile || uploadingPkg}
+                        className="px-3 py-1 text-[11px] font-semibold text-purple-700 bg-purple-50 border border-purple-200 rounded-md hover:bg-purple-100 disabled:opacity-50 cursor-pointer"
+                      >
+                        {uploadingPkg ? 'Uploading...' : 'Upload Archive'}
+                      </button>
+                    </div>
+                    <input
+                      type="text"
+                      placeholder="Optional Ed25519 signature (base64)"
+                      value={packageSignature}
+                      onChange={(e) => setPackageSignature(e.target.value)}
+                      className="w-full text-[11px] px-2.5 py-1 bg-white border border-slate-200 rounded-md font-mono text-slate-700 focus:outline-none focus:ring-1 focus:ring-purple-500"
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Availability Switch */}

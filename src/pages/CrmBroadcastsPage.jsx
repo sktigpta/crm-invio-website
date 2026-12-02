@@ -168,6 +168,13 @@ export function CrmBroadcastsPage() {
 
   // Save handler
   const handleSave = async () => {
+    const rawActionUrl = (activeTab === 'middle' ? middleCard.actionUrl : noticeCard.actionUrl) || '';
+    const trimmedActionUrl = rawActionUrl.trim();
+    if (trimmedActionUrl && !/^https?:\/\//i.test(trimmedActionUrl)) {
+      toast.error('Action URL must start with https:// or http://');
+      return;
+    }
+
     try {
       setSaving(true);
       if (activeTab === 'middle') {

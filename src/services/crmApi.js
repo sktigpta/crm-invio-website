@@ -70,22 +70,23 @@ export const API_BASE_URL = IS_LOCAL_ENV
 
 export const APP_RUNTIME_ENV = IS_LOCAL_ENV ? 'development' : 'production';
 
-function resolveApiUrl(path) {
+function resolveApiUrl(path, basePrefix = '/api/crm') {
   const cleanPath = path.startsWith('/') ? path : `/${path}`;
   if (!API_BASE_URL) {
-    return `/api/crm${cleanPath}`;
+    return `${basePrefix}${cleanPath}`;
   }
-  return `${API_BASE_URL}/api/crm${cleanPath}`;
+  return `${API_BASE_URL}${basePrefix}${cleanPath}`;
 }
 
 const REQUEST_TIMEOUT_MS = 30000;
 
-async function request(endpoint, options = {}) {
-  const url = resolveApiUrl(endpoint);
+async function request(endpoint, options = {}, basePrefix = '/api/crm') {
+  const url = resolveApiUrl(endpoint, basePrefix);
   const token = getCrmToken();
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
 
   const headers = {
-    'Content-Type': 'application/json',
+    ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(options.headers || {}),
   };
@@ -520,5 +521,31 @@ export const crmApi = {
     return request(`/extensions/${encodeURIComponent(id)}/toggle`, {
       method: 'POST',
     });
+  },
+
+  async getExtensionStorageObjects() {
+    return request('/storage/objects', {}, '/api/extensions');
+  },
+
+  async syncExtensionStorage() {
+    return request('/storage/sync', { method: 'POST' }, '/api/extensions');
+  },
+
+  async uploadExtensionPackage(file, { id, version, signature = '', keyId = '' }) {
+    const formData = new FormData();
+    formData.append('package', file);
+    formData.append('id', id);
+    formData.append('version', version);
+    if (signature) formData.append('signature', signature);
+    if (keyId) formData.append('keyId', keyId);
+
+    return request(
+      '/upload',
+      {
+        method: 'POST',
+        body: formData,
+      },
+      '/api/extensions'
+    );
   },
 };

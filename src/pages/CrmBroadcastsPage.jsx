@@ -886,18 +886,18 @@ export function CrmBroadcastsPage() {
           {activeTab === 'middle' ? (
             /* Center Modal Card Live Preview (Exact Desktop Replica) */
             <div
-              className={`desktop-preview-modal w-full max-w-[480px] rounded-2xl overflow-hidden border shadow-2xl transition-all duration-200 ${
+              className={`desktop-preview-modal w-full max-w-[480px] rounded-2xl overflow-hidden border shadow-2xl transition-colors duration-150 ${
                 previewTheme === 'dark'
                   ? 'bg-[#131826] border-slate-700/80 text-slate-100 shadow-[0_24px_50px_-12px_rgba(0,0,0,0.6)]'
                   : 'bg-white border-slate-200 text-slate-900 shadow-[0_24px_50px_-12px_rgba(15,23,42,0.18)]'
               }`}
             >
-              {/* Header Fluid Art Wave */}
+              {/* Header */}
               <div
                 className={`desktop-preview-header h-34 relative flex flex-col items-center justify-center p-5 text-center text-white ${
                   previewTheme === 'dark'
-                    ? 'bg-gradient-to-r from-indigo-900 via-purple-900 to-indigo-950'
-                    : 'bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-700'
+                    ? 'bg-slate-900'
+                    : 'bg-[#7C3AED]'
                 }`}
               >
                 {/* Close Button X */}
@@ -910,7 +910,7 @@ export function CrmBroadcastsPage() {
 
                 {/* Badge Pill */}
                 {middleCard.badge && (
-                  <span className="text-[10px] font-bold uppercase tracking-wider bg-white/20 border border-white/30 px-2.5 py-0.5 rounded-full mb-1.5 shadow-2xs">
+                  <span className="text-xs font-medium bg-white/20 border border-white/30 px-2.5 py-0.5 rounded-full mb-1.5">
                     {middleCard.badge}
                   </span>
                 )}
@@ -946,7 +946,7 @@ export function CrmBroadcastsPage() {
 
                 {/* Buttons with Real UI Effects */}
                 <div className="flex flex-col gap-2 pt-1">
-                  <div className="w-full py-2.5 px-4 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold text-xs rounded-xl shadow-md">
+                  <div className="w-full py-2.5 px-4 bg-[#7C3AED] text-white font-semibold text-xs rounded-xl shadow-xs">
                     {middleCard.ctaLabel || 'Check on Website'}
                   </div>
 
@@ -959,7 +959,7 @@ export function CrmBroadcastsPage() {
           ) : (
             /* Notification Notice Card Live Preview (320px) - Desktop App Replica */
             <div
-              className={`desktop-preview-modal w-80 rounded-[14px] p-[13px_15px] border relative transition-all duration-200 flex flex-col gap-1.5 ${
+              className={`desktop-preview-modal w-80 rounded-2xl px-4 py-3 border relative transition-colors duration-150 flex flex-col gap-1.5 ${
                 previewTheme === 'dark'
                   ? 'bg-[#181920] border-[rgba(255,255,255,0.12)] text-slate-100 shadow-[0_14px_30px_rgba(0,0,0,0.5)]'
                   : 'bg-white border-slate-200 text-slate-800 shadow-[0_10px_25px_-5px_rgba(0,0,0,0.1),0_8px_10px_-6px_rgba(0,0,0,0.05)]'

@@ -351,7 +351,7 @@ export function CrmCustomerDetailPage() {
           {isManagerOrAdmin && (
             <button
               onClick={openUpgradeModal}
-              className="px-3.5 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-semibold text-xs shadow-xs transition cursor-pointer flex items-center gap-1.5"
+              className="px-3.5 py-2 bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-semibold text-xs shadow-xs transition-colors duration-150 cursor-pointer flex items-center gap-1.5"
             >
               <TrendingUpIcon className="size-3.5" />
               <span>Upgrade Plan</span>
@@ -1219,7 +1219,7 @@ export function CrmCustomerDetailPage() {
                 <button
                   type="submit"
                   disabled={upgradeLoading}
-                  className="px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-semibold transition disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
+                  className="px-4 py-2 bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-semibold transition-colors duration-150 disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
                 >
                   {upgradeLoading ? 'Applying…' : 'Confirm Plan Upgrade'}
                 </button>

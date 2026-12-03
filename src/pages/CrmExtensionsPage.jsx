@@ -388,28 +388,28 @@ export function CrmExtensionsPage() {
       {/* Stats Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <div className="bg-white border border-slate-200 rounded-lg p-3 shadow-xs">
-          <span className="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Total</span>
-          <p className="text-lg font-bold text-slate-900 mt-0.5">{stats.total}</p>
+          <span className="text-xs font-medium text-slate-500">Total</span>
+          <p className="text-lg font-semibold text-slate-900 mt-0.5 tabular-nums">{stats.total}</p>
         </div>
         <div className="bg-white border border-emerald-200 rounded-lg p-3 shadow-xs bg-emerald-50/20">
-          <span className="text-[11px] font-medium text-emerald-700 uppercase tracking-wider">Free Tier</span>
-          <p className="text-lg font-bold text-emerald-700 mt-0.5">{stats.free}</p>
+          <span className="text-xs font-medium text-emerald-700">Free tier</span>
+          <p className="text-lg font-semibold text-emerald-700 mt-0.5 tabular-nums">{stats.free}</p>
         </div>
         <div className="bg-white border border-purple-200 rounded-lg p-3 shadow-xs bg-purple-50/20">
-          <span className="text-[11px] font-medium text-purple-700 uppercase tracking-wider">Plus Tier</span>
-          <p className="text-lg font-bold text-purple-700 mt-0.5">{stats.plus}</p>
+          <span className="text-xs font-medium text-purple-700">Plus tier</span>
+          <p className="text-lg font-semibold text-purple-700 mt-0.5 tabular-nums">{stats.plus}</p>
         </div>
         <div className="bg-white border border-indigo-200 rounded-lg p-3 shadow-xs bg-indigo-50/20">
-          <span className="text-[11px] font-medium text-indigo-700 uppercase tracking-wider">Enterprise</span>
-          <p className="text-lg font-bold text-indigo-700 mt-0.5">{stats.enterprise}</p>
+          <span className="text-xs font-medium text-indigo-700">Enterprise</span>
+          <p className="text-lg font-semibold text-indigo-700 mt-0.5 tabular-nums">{stats.enterprise}</p>
         </div>
         <div className="bg-white border border-slate-200 rounded-lg p-3 shadow-xs">
-          <span className="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Active</span>
-          <p className="text-lg font-bold text-emerald-600 mt-0.5">{stats.active}</p>
+          <span className="text-xs font-medium text-slate-500">Active</span>
+          <p className="text-lg font-semibold text-emerald-600 mt-0.5 tabular-nums">{stats.active}</p>
         </div>
         <div className="bg-white border border-slate-200 rounded-lg p-3 shadow-xs">
-          <span className="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Downloads</span>
-          <p className="text-lg font-bold text-slate-900 mt-0.5">{stats.totalDownloads}</p>
+          <span className="text-xs font-medium text-slate-500">Downloads</span>
+          <p className="text-lg font-semibold text-slate-900 mt-0.5 tabular-nums">{stats.totalDownloads}</p>
         </div>
       </div>
 

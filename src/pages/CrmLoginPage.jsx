@@ -124,7 +124,7 @@ export function CrmLoginPage() {
           <div className="bg-white py-6 px-6 sm:px-8 border border-slate-200/90 shadow-xs relative overflow-hidden">
             {changeLoading && (
               <div className="absolute top-0 left-0 right-0 h-1 bg-purple-100 overflow-hidden">
-                <div className="h-full bg-gradient-to-r from-purple-500 via-indigo-600 to-purple-600 animate-pulse w-full" />
+                <div className="h-full bg-[#7C3AED] w-full" />
               </div>
             )}
 
@@ -235,7 +235,7 @@ export function CrmLoginPage() {
         <div className="bg-white py-6 px-6 sm:px-8 border border-slate-200/90 shadow-xs relative overflow-hidden">
           {loading && (
             <div className="absolute top-0 left-0 right-0 h-1 bg-purple-100 overflow-hidden">
-              <div className="h-full bg-gradient-to-r from-purple-500 via-indigo-600 to-purple-600 animate-pulse w-full" />
+              <div className="h-full bg-[#7C3AED] w-full" />
             </div>
           )}
 

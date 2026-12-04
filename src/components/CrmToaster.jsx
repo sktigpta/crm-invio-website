@@ -1,4 +1,4 @@
-import { useCrmToast } from '../context/CrmToastContext';
+import { useCrmToast, useCrmToastState } from '../context/CrmToastContext';
 
 const typeStyles = {
   success: {
@@ -36,7 +36,8 @@ const typeStyles = {
 };
 
 export function CrmToaster() {
-  const { toasts, dismiss } = useCrmToast();
+  const toasts = useCrmToastState();
+  const { dismiss } = useCrmToast();
 
   if (!toasts.length) return null;
 

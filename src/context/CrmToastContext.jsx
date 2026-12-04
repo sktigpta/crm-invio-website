@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useCallback, useMemo, useRef } from 'react';
 
-const CrmToastContext = createContext(null);
+const CrmToastStateContext = createContext(null);
+const CrmToastActionsContext = createContext(null);
 
 let toastSeq = 0;
 
@@ -39,26 +40,32 @@ export function CrmToastProvider({ children }) {
     [push]
   );
 
-  const value = useMemo(
+  const actions = useMemo(
     () => ({
-      toasts,
       dismiss,
       toast,
       notify: push,
       addToast: (msg, type = 'info') => push(type, msg),
     }),
-    [toasts, dismiss, toast, push]
+    [dismiss, toast, push]
   );
 
-  return <CrmToastContext.Provider value={value}>{children}</CrmToastContext.Provider>;
+  return (
+    <CrmToastActionsContext.Provider value={actions}>
+      <CrmToastStateContext.Provider value={toasts}>{children}</CrmToastStateContext.Provider>
+    </CrmToastActionsContext.Provider>
+  );
+}
+
+export function useCrmToastState() {
+  return useContext(CrmToastStateContext) ?? [];
 }
 
 export function useCrmToast() {
-  const ctx = useContext(CrmToastContext);
+  const ctx = useContext(CrmToastActionsContext);
   if (!ctx) {
     // graceful fallback so pages never crash if provider missing
     return {
-      toasts: [],
       dismiss: () => {},
       toast: {
         success: (m) => console.log('[toast success]', m),

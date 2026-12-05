@@ -375,7 +375,7 @@ export function CrmStaffPage() {
                     <>
                       <option value="manager">Operations Manager</option>
                       <option value="admin">System Administrator</option>
-                      {staff?.role === 'super_admin' && (
+                      {currentStaff?.role === 'super_admin' && (
                         <option value="super_admin">Super Administrator</option>
                       )}
                     </>
@@ -455,7 +455,7 @@ export function CrmStaffPage() {
                     <>
                       <option value="manager">Operations Manager</option>
                       <option value="admin">System Administrator</option>
-                      {staff?.role === 'super_admin' && (
+                      {currentStaff?.role === 'super_admin' && (
                         <option value="super_admin">Super Administrator</option>
                       )}
                     </>
